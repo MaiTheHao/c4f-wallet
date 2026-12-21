@@ -6,34 +6,43 @@ if (!MONGODB_URI) {
 	throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
 }
 
-let cachedMongoose: typeof mongoose | null = null;
-let cachedPromise: Promise<typeof mongoose> | null = null;
+interface MongooseCache {
+	conn: typeof mongoose | null;
+	promise: Promise<typeof mongoose> | null;
+}
+
+const globalForMongoose = globalThis as typeof globalThis & {
+	__c4fMongooseCache?: MongooseCache;
+};
+
+const cached: MongooseCache = globalForMongoose.__c4fMongooseCache ?? {
+	conn: null,
+	promise: null,
+};
+globalForMongoose.__c4fMongooseCache = cached;
 
 async function dbConnect() {
-	if (cachedMongoose) {
-		return cachedMongoose;
+	if (cached.conn) {
+		return cached.conn;
 	}
 
-	if (!cachedPromise) {
+	if (!cached.promise) {
 		const opts = {
 			bufferCommands: false,
 		};
 
-		cachedPromise = mongoose
+		cached.promise = mongoose
 			.connect(MONGODB_URI, opts)
-			.then((mongooseInstance) => {
-				cachedMongoose = mongooseInstance;
-				cachedPromise = null;
-				return mongooseInstance;
-			})
 			.catch((error) => {
 				console.error('MongoDB connection error:', error);
-				cachedPromise = null;
+				cached.promise = null;
 				throw error;
 			});
 	}
 
-	return await cachedPromise;
+	const mongooseInstance = await cached.promise;
+	cached.conn = mongooseInstance;
+	return mongooseInstance;
 }
 
 export default dbConnect;

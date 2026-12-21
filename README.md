@@ -13,6 +13,7 @@ Dự án nghiên cứu khả năng của **AI** trong vai trò bộ não điều
 - [Công nghệ sử dụng](#công-nghệ-sử-dụng)
 - [Cấu trúc thư mục](#cấu-trúc-thư-mục)
 - [Chạy bằng Docker (dev & prod)](#chạy-bằng-docker-dev--prod)
+- [Triển khai lên Vercel](#triển-khai-lên-vercel)
 - [Hướng dẫn cài đặt](#hướng-dẫn-cài-đặt)
 - [Kiểm thử & kiểm tra chất lượng](#kiểm-thử--kiểm-tra-chất-lượng)
 - [Gherkin User Cases & Playwright E2E](#gherkin-user-cases--playwright-e2e)
@@ -219,6 +220,48 @@ curl -X POST http://localhost:3000/api/v1/chat \
 - Giao diện: [http://localhost:3000](http://localhost:3000) (hoặc `http://localhost:${PORT}` nếu đổi cổng host).
 - Healthcheck app gọi `GET /` và mong đợi HTTP 200; xem trạng thái bằng `docker compose -f compose.dev.yaml ps` hoặc `docker compose -f compose.prod.yaml ps`.
 - API giao dịch: `GET /api/v1/transactions?page=1&limit=5` đọc/ghi trực tiếp vào MongoDB đi kèm; `POST /api/v1/chat` cần `GOOGLE_AI_STUDIO_API_KEY` trong `.env` để trả kết quả phân tích (khi chưa có key sẽ trả JSON lỗi an toàn thay vì crash).
+
+## Triển khai lên Vercel
+Repo đã có sẵn `vercel.json` và cấu hình tương thích Vercel:
+- `vercel.json`: framework Next.js, `installCommand: pnpm install --frozen-lockfile`, `buildCommand: pnpm build`, region `sin1` (Singapore).
+- `next.config.ts`: tự bỏ `output: "standalone"` khi phát hiện biến môi trường `VERCEL` (vẫn giữ standalone cho Docker/self-host).
+- Route API `/api/v1/chat` và `/api/v1/transactions` chạy Node.js runtime với `maxDuration = 30` (đủ cho timeout Decisions API 10 giây + cold start).
+- `src/lib/database.ts`: cache kết nối Mongoose trên `globalThis` để tái sử dụng giữa các invocation trong serverless function.
+
+### 1. Chuẩn bị dịch vụ ngoài
+- **MongoDB Atlas**: tạo cluster, database user và lấy connection string dạng `mongodb+srv://...`. Vào **Network Access** cho phép truy cập từ Vercel (ví dụ `0.0.0.0/0` cho môi trường demo, hoặc IP ranges của Vercel). Không dùng `mongodb://localhost` vì Vercel không chạy MongoDB local.
+- **Google AI Studio**: lấy API key cho `GOOGLE_AI_STUDIO_API_KEY` (chỉ đặt phía server, không dùng tiền tố `NEXT_PUBLIC_`).
+
+### 2. Cấu hình biến môi trường trên Vercel
+Thêm các biến sau cho cả **Production**, **Preview** (và **Development** nếu dùng `vercel dev`):
+
+| Biến | Giá trị |
+| :--- | :--- |
+| `MONGODB_URI` | Connection string MongoDB Atlas |
+| `GOOGLE_AI_STUDIO_API_KEY` | API key Gemini Decisions |
+| `GOOGLE_AI_MODEL` | `gemini-decision-2` |
+| `NEXT_PUBLIC_API_BASE_URL` | Để trống (API same-origin trên Vercel) hoặc URL `https://...` nếu tách API domain |
+
+### 3. Deploy
+**Cách A — Import từ Git (khuyến nghị):** đẩy repo lên GitHub/GitLab → tạo project mới trên Vercel → chọn repo → giữ Framework Preset **Next.js**, Root Directory là thư mục gốc → thêm Environment Variables ở trên → Deploy. Chọn Node.js Version **22.x** trong Project Settings.
+
+**Cách B — Vercel CLI:**
+```bash
+# Đăng nhập và liên kết repo với project Vercel (tạo thư mục .vercel đã được gitignore)
+vercel login
+vercel link
+
+# Thêm biến môi trường (nhập giá trị khi được hỏi)
+vercel env add MONGODB_URI
+vercel env add GOOGLE_AI_STUDIO_API_KEY
+vercel env add GOOGLE_AI_MODEL
+
+# Deploy preview / production
+vercel
+vercel --prod
+```
+
+Lưu ý: không commit `.env` hoặc `.vercel`; mọi secret chỉ cấu hình trên Vercel Dashboard/CLI.
 
 ## Hướng dẫn cài đặt
 Để chạy dự án ở môi trường local, hãy thực hiện theo các bước sau:

@@ -5,6 +5,9 @@ import { TransactionService } from '@/lib/services/transaction.service';
 import { ResponseService } from '@/lib/services/response.service';
 import { parseChatRequestBody } from '@/lib/context/chat-request';
 
+export const runtime = 'nodejs';
+export const maxDuration = 30;
+
 export async function OPTIONS() {
 	return ResponseService.success({});
 }
