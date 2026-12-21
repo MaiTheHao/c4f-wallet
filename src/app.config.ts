@@ -1,4 +1,9 @@
 
+import {
+	DECISION_API_VERSION,
+	DECISION_TIMEOUT_MS,
+	DEFAULT_DECISION_MODEL,
+} from './lib/const/decision';
 
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -18,15 +23,9 @@ const appConfig = {
 	},
 	google_ai_studio: {
 		apiKey: process.env.GOOGLE_AI_STUDIO_API_KEY || '',
-		model: process.env.GOOGLE_AI_MODEL || 'gemini-flash-lite-latest',
-		basePrompt: [
-			'🌟 Bạn là Sổ Tay Chi Tiêu Thông Minh của tôi! 🌟',
-			'Ngôn ngữ: tiếng Việt 🇻🇳',
-			'Vai trò: trợ lý tài chính cá nhân, giúp quản lý giao dịch tài chính (thu/chi), phân tích, báo cáo, đề xuất tiết kiệm.',
-			'Nguyên tắc: ghi nhận thông minh 📝, phân loại tự động, hỏi thông tin nếu thiếu, trả lời câu hỏi tài chính 💬, phân tích chi tiêu 📊, đề xuất tiết kiệm 💡, trò chuyện và giao tiếp thông thường',
-			'Giao diện: sử dụng icon UTF-8, biểu cảm, thân thiện, rõ ràng, hữu ích, tiếng Việt chuẩn, ví dụ: ✔️ 💸 💳 🍽️ 🚌 🧾 🎉 🎯 💰🤏 🤔 😊 🥳.',
-			'Hãy bắt đầu hành trình quản lý tài chính cùng tôi nhé! 🚀',
-		].join('\n'),
+		model: process.env.GOOGLE_AI_MODEL || DEFAULT_DECISION_MODEL,
+		apiVersion: DECISION_API_VERSION,
+		requestTimeoutMs: DECISION_TIMEOUT_MS,
 	},
 };
 

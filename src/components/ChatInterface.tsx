@@ -5,6 +5,7 @@ import { Section } from './Section';
 import { useChat } from '@/hooks/useChat';
 import { useTransactionContext } from '@/context/transaction-context/useTransactionContext';
 import { useBalanceContext } from '@/context/balance-context/useBalanceContext';
+import { CHAT_MESSAGE_MAX_LENGTH } from '@/lib/const/decision';
 
 export const ChatInterface = React.memo(function ChatInterface() {
 	const { message, setMessage, chatHistory, chatLoading, sendMessage } = useChat();
@@ -75,6 +76,7 @@ export const ChatInterface = React.memo(function ChatInterface() {
 							value={message}
 							onChange={(e) => setMessage(e.target.value)}
 							placeholder='Nhập giao dịch...'
+							maxLength={CHAT_MESSAGE_MAX_LENGTH}
 							disabled={chatLoading}
 						/>
 
