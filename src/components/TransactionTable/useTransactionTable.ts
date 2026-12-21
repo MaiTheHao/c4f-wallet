@@ -10,9 +10,11 @@ interface UseTransactionTableOptions extends TableMetaOptions {
 export const useTransactionTable = ({
   transactions,
   selectedIds,
+  hideAmounts,
   onToggleSelectAll,
   onToggleSelect,
   onDeleteTransaction,
+  onEditTransaction,
 }: UseTransactionTableOptions) => {
   const table = useReactTable({
     data: transactions,
@@ -24,9 +26,11 @@ export const useTransactionTable = ({
     manualFiltering: true,
     meta: {
       selectedIds,
+      hideAmounts,
       onToggleSelectAll,
       onToggleSelect,
       onDeleteTransaction,
+      onEditTransaction,
     },
   });
 

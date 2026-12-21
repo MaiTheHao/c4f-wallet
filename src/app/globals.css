@@ -1,5 +1,90 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+	--background: #f8fafc;
+	--foreground: #0f172a;
+	--surface: #ffffff;
+	--surface-muted: #f1f5f9;
+	--border-color: #e2e8f0;
+	--accent: #4f46e5;
+}
+
+.dark {
+	--background: #020617;
+	--foreground: #f1f5f9;
+	--surface: #0f172a;
+	--surface-muted: #1e293b;
+	--border-color: #1e293b;
+	--accent: #818cf8;
+}
+
+@utility font-sans {
+	font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@utility font-mono {
+	font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-variant-numeric: tabular-nums;
+}
+
 html {
 	scroll-behavior: smooth;
+}
+
+body {
+	background-color: var(--background);
+	color: var(--foreground);
+	background-image:
+		radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.12), transparent),
+		radial-gradient(ellipse 60% 40% at 100% 0%, rgba(16, 185, 129, 0.08), transparent);
+	background-attachment: fixed;
+	min-height: 100vh;
+}
+
+.dark body {
+	background-image:
+		radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.16), transparent),
+		radial-gradient(ellipse 60% 40% at 100% 0%, rgba(16, 185, 129, 0.08), transparent);
+}
+
+.tabular-nums,
+.font-mono {
+	font-variant-numeric: tabular-nums;
+}
+
+@keyframes shimmer {
+	0% {
+		background-position: -200% 0;
+	}
+	100% {
+		background-position: 200% 0;
+	}
+}
+
+.skeleton-shimmer {
+	background: linear-gradient(
+		90deg,
+		rgba(148, 163, 184, 0.12) 25%,
+		rgba(148, 163, 184, 0.28) 37%,
+		rgba(148, 163, 184, 0.12) 63%
+	);
+	background-size: 400% 100%;
+	animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes fade-slide-up {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-fade-slide-up {
+	animation: fade-slide-up 0.2s ease-out;
 }

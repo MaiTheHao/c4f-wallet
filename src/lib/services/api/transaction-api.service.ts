@@ -9,14 +9,33 @@ const API_BASE_URL = appConfig.api.getFullApiUrl();
 export interface TransactionFilter {
 	timeRange?: string;
 	search?: string;
+	type?: string;
+	category?: string;
+	from?: string;
+	to?: string;
+	sort?: string;
+}
+
+function buildFilterParams(filter?: TransactionFilter): string[] {
+	const query: string[] = [];
+	if (!filter) return query;
+
+	if (filter.timeRange) query.push(`timeRange=${encodeURIComponent(filter.timeRange)}`);
+	if (filter.search) query.push(`search=${encodeURIComponent(filter.search)}`);
+	if (filter.type) query.push(`type=${encodeURIComponent(filter.type)}`);
+	if (filter.category) query.push(`category=${encodeURIComponent(filter.category)}`);
+	if (filter.from) query.push(`from=${encodeURIComponent(filter.from)}`);
+	if (filter.to) query.push(`to=${encodeURIComponent(filter.to)}`);
+	if (filter.sort) query.push(`sort=${encodeURIComponent(filter.sort)}`);
+
+	return query;
 }
 
 export class TransactionApiService {
 	static async getList(page = 1, limit = 10, filter?: TransactionFilter): Promise<TResponseData<PaginateResult<Transaction>>> {
-		let url = `${API_BASE_URL}/${api.transaction}?page=${page}&limit=${limit}`;
-		if (filter?.timeRange) url += `&timeRange=${filter.timeRange}`;
-		if (filter?.search) url += `&search=${encodeURIComponent(filter.search)}`;
-		
+		const query = [`page=${page}`, `limit=${limit}`, ...buildFilterParams(filter)];
+		const url = `${API_BASE_URL}/${api.transaction}?${query.join('&')}`;
+
 		const res = await fetch(url);
 		return res.json();
 	}
@@ -60,9 +79,7 @@ export class TransactionApiService {
 
 	static async getBalance(filter?: TransactionFilter): Promise<TResponseData<Record<string, number>>> {
 		let url = `${API_BASE_URL}/${api.transaction}/${api.transactionBalance}`;
-		const query: string[] = [];
-		if (filter?.timeRange) query.push(`timeRange=${filter.timeRange}`);
-		if (filter?.search) query.push(`search=${encodeURIComponent(filter.search)}`);
+		const query = buildFilterParams(filter);
 
 		if (query.length > 0) {
 			url += `?${query.join('&')}`;
@@ -74,9 +91,7 @@ export class TransactionApiService {
 
 	static async getCategoryStats(filter?: TransactionFilter): Promise<TResponseData<Record<string, number>>> {
 		let url = `${API_BASE_URL}/${api.transaction}/${api.transactionCategories}`;
-		const query: string[] = [];
-		if (filter?.timeRange) query.push(`timeRange=${filter.timeRange}`);
-		if (filter?.search) query.push(`search=${encodeURIComponent(filter.search)}`);
+		const query = buildFilterParams(filter);
 
 		if (query.length > 0) {
 			url += `?${query.join('&')}`;

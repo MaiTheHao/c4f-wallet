@@ -1,0 +1,14 @@
+export const CHAT_MESSAGE_MAX_LENGTH = 1000;
+export const DESCRIPTION_MAX_LENGTH = 200;
+export const AMOUNT_MIN = 1;
+export const AMOUNT_MAX = 1_000_000_000_000;
+export const INTENT_ACCEPT_MIN_NOUL = 0.80;
+export const INTENT_CHAT_MAX_NOUL = 0.20;
+export const TYPE_MIN_CONFIDENCE = 0.80;
+export const CATEGORY_MIN_CONFIDENCE = 0.70;
+export const CATEGORY_CATCHALL_MIN_CONFIDENCE = 0.85;
+export const PROBABILITY_SUM_TOLERANCE = 0.02;
+export const CONFIDENCE_TOLERANCE = 0.02;
+export const DECISION_TIMEOUT_MS = 10000;
+export const DEFAULT_DECISION_MODEL = 'gemini-decision-2';
+export const DECISION_API_VERSION = 'v1beta';

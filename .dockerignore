@@ -1,0 +1,30 @@
+# dependencies / build output
+node_modules
+.next
+out
+build
+coverage
+
+# local / VCS
+.git
+.gitignore
+local
+.vscode
+.agent
+
+# env / secrets (never bake into image)
+.env
+.env.*
+
+# tests / tooling not needed by next build
+tests
+vitest.config.ts
+tsconfig.test.json
+*.tsbuildinfo
+
+# docs / docker files not needed in build context
+README.md
+Dockerfile
+.dockerignore
+compose.dev.yaml
+compose.prod.yaml

@@ -15,17 +15,24 @@ export function SummaryNavbar({ activeTab, onTabChange }: SummaryNavbarProps) {
 	];
 
 	return (
-		<div className='flex p-1 bg-gray-100/80 rounded-xl mb-6 self-start backdrop-blur-sm border border-gray-200'>
+		<div className='flex p-1 bg-slate-100/80 dark:bg-slate-800/80 rounded-xl mb-6 self-start backdrop-blur-sm border border-slate-200/80 dark:border-slate-700 w-fit'>
 			{tabs.map((tab) => {
 				const Icon = tab.icon;
 				const isActive = activeTab === tab.id;
 				return (
 					<button
 						key={tab.id}
+						type='button'
+						data-testid={`summary-tab-${tab.id}`}
+						aria-pressed={isActive}
 						onClick={() => onTabChange(tab.id)}
 						className={`
-							relative flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200
-							${isActive ? 'bg-white text-black shadow-sm ring-1 ring-gray-900/5' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-200/50'}
+							relative flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 cursor-pointer
+							${
+								isActive
+									? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-slate-900/5 dark:ring-slate-700'
+									: 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
+							}
 						`}
 					>
 						<Icon size={16} />
