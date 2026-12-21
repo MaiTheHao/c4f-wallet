@@ -10,6 +10,7 @@ export default defineConfig({
 	},
 	test: {
 		environment: 'node',
+		exclude: ['**/node_modules/**', '**/.next/**', 'e2e/**'],
 		env: {
 			MONGODB_URI: 'mongodb://127.0.0.1:27017/test',
 			GOOGLE_AI_STUDIO_API_KEY: '',

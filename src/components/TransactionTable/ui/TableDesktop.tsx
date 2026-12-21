@@ -12,7 +12,7 @@ export function TableDesktop({ table }: TableDesktopProps) {
       <table className='w-full border-collapse'>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id} className='border-b border-gray-200'>
+            <tr key={headerGroup.id} className='border-b border-slate-200 dark:border-slate-800'>
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
@@ -26,11 +26,12 @@ export function TableDesktop({ table }: TableDesktopProps) {
             </tr>
           ))}
         </thead>
-        <tbody className='divide-y divide-gray-100'>
+        <tbody className='divide-y divide-slate-100 dark:divide-slate-800'>
           {table.getRowModel().rows.map((row) => (
             <tr
               key={row.id}
-              className='group hover:bg-gray-50 transition-colors duration-150'
+              data-testid='transaction-row'
+              className='group hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors duration-150'
             >
               {row.getVisibleCells().map((cell) => (
                 <td

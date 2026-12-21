@@ -44,7 +44,7 @@ export class TransactionRepository {
 
   async update(id: string, data: Partial<TTransaction>) {
     await this.connectToDatabase();
-    return await Transaction.findByIdAndUpdate(id, data, { new: true }).exec();
+    return await Transaction.findByIdAndUpdate(id, data, { new: true, runValidators: true }).exec();
   }
 
   async delete(id: string) {

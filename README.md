@@ -15,6 +15,7 @@ Dự án nghiên cứu khả năng của **AI** trong vai trò bộ não điều
 - [Chạy bằng Docker (dev & prod)](#chạy-bằng-docker-dev--prod)
 - [Hướng dẫn cài đặt](#hướng-dẫn-cài-đặt)
 - [Kiểm thử & kiểm tra chất lượng](#kiểm-thử--kiểm-tra-chất-lượng)
+- [Gherkin User Cases & Playwright E2E](#gherkin-user-cases--playwright-e2e)
 - [Biến môi trường](#biến-môi-trường)
 - [Triết lý thiết kế UI UX](#triết-lý-thiết-kế-ui-ux)
 
@@ -101,15 +102,19 @@ Lỗi provider/timeout/phản hồi Decisions sai schema: `DecisionService` tr�
 - **Prompt-injection Guard**: Chặn các yêu cầu bỏ qua quy tắc, giả mạo system/JSON payload trước khi gọi Decisions API.
 - **Robust Exception Handling**: Zod validation, error-first, thông báo lỗi tiếng Việt an toàn, timeout 10 giây và không retry, không lộ secret.
 - **Real-time Processing**: Lưu giao dịch và cập nhật trạng thái ví ngay lập tức sau khi xác nhận.
+- **Bento Dashboard hiện đại**: 4 thẻ KPI (Số dư thực, Tổng thu, Tổng chi, Tỷ lệ tiết kiệm), biểu đồ Tổng quan/Danh mục kèm Top danh mục chi tiêu, Light/Dark mode không nháy màn hình (no FOUC), chế độ ẩn số tiền (Privacy Mode) và Toast/ConfirmDialog nội bộ.
+- **Quản lý giao dịch đầy đủ**: Thêm/sửa giao dịch thủ công có validate inline, xóa đơn/xóa hàng loạt, xuất CSV UTF-8 (có BOM, chống formula injection), bảng desktop + card mobile có thao tác Sửa/Xóa.
+- **Lọc, tìm kiếm & sắp xếp inline**: Tìm kiếm debounce 300ms, lọc theo loại, 23 danh mục, dòng thời gian (Hôm nay/Tuần/Tháng/Tùy chọn) và sắp xếp theo thời gian/số tiền; mọi bộ lọc đồng bộ Bảng, KPI và biểu đồ.
+- **Trợ lý AI nâng cấp**: Quick-prompt chips, xóa hội thoại, hiển thị giờ gửi, bộ đếm ký tự, tự động cuộn và đồng bộ Summary + Bảng sau khi tạo giao dịch.
 
 ## Công nghệ sử dụng
 - **Frontend/Backend**: Next.js 15 (App Router), React 19, TypeScript.
-- **Styling**: TailwindCSS 4, Lucide React (Icons), SweetAlert2.
+- **Styling**: TailwindCSS 4 (class-based Dark Mode), Lucide React (Icons), Chart.js + react-chartjs-2, font Plus Jakarta Sans & JetBrains Mono; Toast/ConfirmDialog nội bộ thay SweetAlert2 trong UI mới.
 - **Decision Engine**: Google Gemini Decisions API (`gemini-decision-2`, `v1beta`) qua `@google/genai` >= 3.12.
 - **Deterministic Parsing**: TypeScript thuần (VND parser, không phụ thuộc model).
 - **Database**: Mongoose (MongoDB).
 - **Validation**: Zod (Runtime Type Check).
-- **Testing**: Vitest (`tests/`, chạy offline không cần API key/network/MongoDB).
+- **Testing**: Vitest (`tests/`, chạy offline không cần API key/network/MongoDB) và Playwright E2E (`e2e/specs/`, mock API stateful, không cần DB/Gemini key).
 - **Runtime**: Node.js >=22 (yêu cầu bởi `@google/genai` 3.12), pnpm.
 
 ## Cấu trúc thư mục
@@ -127,7 +132,12 @@ src/
 │   ├── const/         # Ngưỡng tin cậy, giới hạn, hằng số model/API
 │   └── utils/         # Deterministic VND parser & helper functions
 └── app.config.ts      # Cấu hình hệ thống tập trung
-tests/                 # Vitest suites (request, questions, parser, decision service, chat analysis, orchestrator, route)
+tests/                 # Vitest suites (request, questions, parser, decision service, chat analysis, orchestrator, route, transaction API, CSV)
+e2e/
+├── features/          # Gherkin User Cases thuần (.feature) — tài liệu đặc tả 21 user cases @UC-01..@UC-21
+├── fixtures/          # mock-api.ts — stateful Playwright network mock cho toàn bộ /api/v1/*
+├── specs/             # Playwright specs đối chiếu 1-1 với Gherkin tags
+└── scripts/           # verify-gherkin-traceability.mjs — kiểm tra khớp tag Gherkin ↔ Playwright
 ```
 
 ## Chạy bằng Docker (dev & prod)
@@ -252,7 +262,27 @@ pnpm exec tsc -p tsconfig.test.json --noEmit
 
 # Production build (cần dummy MONGODB_URI vì database.ts yêu cầu biến này lúc build)
 MONGODB_URI=mongodb://127.0.0.1:27017/test pnpm build
+
+# Playwright E2E (tự chạy pnpm build, khởi động standalone server trên cổng 3100 với mock API stateful; không cần MongoDB/Gemini key)
+pnpm test:e2e
+
+# Chạy Playwright ở chế độ UI / có giao diện trình duyệt
+pnpm test:e2e:ui
+pnpm test:e2e:headed
+
+# Kiểm tra đối chiếu 1-1 giữa Gherkin @UC-xx và Playwright @UC-xx
+pnpm test:e2e:trace
 ```
+
+> Lần đầu chạy Playwright cần cài trình duyệt: `pnpm exec playwright install chromium`.
+
+## Gherkin User Cases & Playwright E2E
+- **Gherkin thuần làm đặc tả**: `e2e/features/*.feature` viết bằng tiếng Việt theo cấu trúc `Feature / Scenario / Given / When / Then`, mỗi user case có tag `@UC-01` … `@UC-21`. Các file này là tài liệu đặc tả, không cần Cucumber/BDD runner.
+- **Playwright đối chiếu 1-1**: mỗi tag `@UC-xx` trong `.feature` tương ứng đúng một test có cùng tag trong `e2e/specs/*.spec.ts`. Script `pnpm test:e2e:trace` sẽ fail nếu thiếu test hoặc có test mồ côi.
+- **Mock API stateful**: `e2e/fixtures/mock-api.ts` giả lập đầy đủ `GET/POST/PUT/DELETE /api/v1/transactions`, `/balances`, `/categories` và `POST /api/v1/chat` trên bộ dữ liệu in-memory, nhờ đó E2E chạy 100% deterministic, không cần MongoDB thật hay Gemini API.
+- **Luôn test bản build mới nhất**: `playwright.config.ts` tự chạy `pnpm build` rồi khởi động `.next/standalone/server.js` trên cổng 3100 (copy `.next/static` vào standalone), nên không cần build thủ công trước `pnpm test:e2e` và không gặp cảnh báo `next start` với `output: "standalone"`.
+- **Cách viết user case mới**: thêm `Scenario` với tag mới trong `e2e/features/`, thêm test cùng tag trong `e2e/specs/`, rồi chạy `pnpm test:e2e:trace` và `pnpm test:e2e`.
+- **Hai project trình duyệt**: `desktop-chromium` (1280×800) chạy toàn bộ spec trừ tag `@mobile`; `mobile-chromium` (390×844) chạy các scenario gắn tag `@mobile` (hiện tại `@UC-19`).
 
 ## Biến môi trường
 Cần cấu hình các biến sau trong file `.env`:
@@ -263,11 +293,13 @@ Cần cấu hình các biến sau trong file `.env`:
 - `NEXT_PUBLIC_API_BASE_URL`: URL cơ sở của API (mặc định cho local là http://localhost:3000).
 
 ## Triết lý thiết kế UI UX
-Dự án theo đuổi phong cách thiết kế **Premium & Modern**:
-- **Dark Mode First**: Giao diện tối sang trọng, giảm mỏi mắt.
-- **Glassmorphism**: Hiệu ứng lớp mờ hiện đại.
-- **Micro-animations**: Các tương tác nhỏ mượt mà từ Framer Motion và CSS Transitions.
-- **Mobile Responsive**: Hiển thị hoàn hảo trên mọi kích thước màn hình.
+Dự án theo đuổi phong cách **Modern Fintech Bento Grid**:
+- **Light/Dark Mode**: Chuyển chế độ tức thì, lưu lựa chọn trong trình duyệt và nạp theme trước hydration để không nháy sáng/tối.
+- **Bento Cards & Glassmorphism**: Thẻ bo góc mềm, border tinh tế, header kính mờ và nền gradient nhẹ.
+- **Typography hiện đại**: Plus Jakarta Sans cho văn bản, JetBrains Mono với `tabular-nums` cho mọi con số tiền tệ.
+- **Privacy Mode**: Ẩn toàn bộ số tiền bằng `•••••• đ` nhưng vẫn giữ tỷ lệ tiết kiệm %.
+- **Micro-interactions & Accessibility**: Toast/ConfirmDialog có `role`, `aria-*`, hỗ trợ phím `Esc`; phím tắt `/` và `n`; thao tác Sửa/Xóa truy cập được bằng bàn phím.
+- **Mobile Responsive**: Danh sách giao dịch chuyển thành Card trên mobile với đầy đủ nút Sửa/Xóa.
 
 ---
 Built by **C4F**

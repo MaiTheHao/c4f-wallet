@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
-import { TransactionApiService } from '@/lib/services/api/transaction-api.service';
-import { showError } from '@/lib/utils/swal.config';
+import { TransactionApiService, TransactionFilter } from '@/lib/services/api/transaction-api.service';
 import { useFilterContext } from '@/context/filter-context/useFilterContext';
+import { useUIContext } from '@/context/ui-context/useUIContext';
 
 interface UseCategoryStatsResult {
 	stats: Record<string, number> | null;
@@ -14,19 +14,28 @@ export function useCategoryStats(): UseCategoryStatsResult {
 	const [stats, setStats] = useState<Record<string, number> | null>(null);
 	const [loading, setLoading] = useState<boolean>(true);
 	const [error, setError] = useState<string | null>(null);
-	
-	const { timeRange, search } = useFilterContext();
+
+	const { timeRange, debouncedSearch, type, category, from, to } = useFilterContext();
+	const { toast } = useUIContext();
 
 	const fetchStats = useCallback(async () => {
 		setLoading(true);
 		setError(null);
 		try {
-			const res = await TransactionApiService.getCategoryStats({ timeRange, search });
+			const filter: TransactionFilter = {
+				timeRange: timeRange === 'all' ? undefined : timeRange,
+				search: debouncedSearch || undefined,
+				type: type === 'all' ? undefined : type,
+				category: category || undefined,
+				from: timeRange === 'custom' ? from || undefined : undefined,
+				to: timeRange === 'custom' ? to || undefined : undefined,
+			};
+			const res = await TransactionApiService.getCategoryStats(filter);
 			if (!res.success) {
 				const errorMsg = res.error || res.message || 'không thể lấy thống kê danh mục';
 				setError(errorMsg);
 				setStats(null);
-				await showError(errorMsg, 'Lỗi tải thống kê');
+				toast.error(errorMsg, 'Lỗi tải thống kê');
 			} else {
 				setStats(res.data ?? null);
 			}
@@ -34,11 +43,11 @@ export function useCategoryStats(): UseCategoryStatsResult {
 			const errorMsg = (err as Error).message;
 			setError(errorMsg);
 			setStats(null);
-			await showError(errorMsg, 'Lỗi kết nối');
+			toast.error(errorMsg, 'Lỗi kết nối');
 		} finally {
 			setLoading(false);
 		}
-	}, [timeRange, search]);
+	}, [timeRange, debouncedSearch, type, category, from, to, toast]);
 
 	useEffect(() => {
 		fetchStats();
