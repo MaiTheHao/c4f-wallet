@@ -31,7 +31,7 @@ export function Summary({ className }: SummaryProps) {
 			subtitle='Báo cáo hiệu suất dòng tiền'
 			id='summary'
 			icon={<Activity size={20} className='text-indigo-600 dark:text-indigo-400' />}
-			className={`min-h-[420px] flex flex-col justify-center ${className ?? ''}`}
+			className={`h-full min-h-[420px] flex flex-col justify-center ${className ?? ''}`}
 		>
 			{isLoading ? (
 				<div className='flex flex-col items-center justify-center py-20 gap-4'>

@@ -39,7 +39,7 @@ export const ChatInterface = React.memo(function ChatInterface() {
 	};
 
 	return (
-		<div data-testid='chat-interface'>
+		<div data-testid='chat-interface' className='h-full'>
 			<Section
 				icon={<Sparkles className='text-indigo-600 dark:text-indigo-400' size={18} />}
 				title='Trợ lý AI'
@@ -61,8 +61,8 @@ export const ChatInterface = React.memo(function ChatInterface() {
 					) : undefined
 				}
 			>
-				<div className='flex flex-col h-full'>
-					<div className='min-h-[260px] max-h-[360px] overflow-y-auto px-1 py-2 flex flex-col gap-3'>
+				<div className='flex flex-col flex-1 min-h-0'>
+					<div className='flex-1 min-h-[260px] max-h-[360px] lg:max-h-none overflow-y-auto px-1 py-2 flex flex-col gap-3'>
 						{chatHistory.length === 0 ? (
 							<div className='flex flex-col items-center justify-center h-full text-slate-400 my-auto py-6'>
 								<div className='bg-indigo-50 dark:bg-indigo-500/10 p-4 rounded-2xl mb-3'>

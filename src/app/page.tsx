@@ -55,10 +55,10 @@ function Dashboard() {
 			<FilterBar />
 
 			<div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'>
-				<div className='lg:col-span-5 min-w-0'>
+				<div className='lg:col-span-5 min-w-0 h-full'>
 					<ChatInterface />
 				</div>
-				<div className='lg:col-span-7 min-w-0'>
+				<div className='lg:col-span-7 min-w-0 h-full'>
 					<Summary />
 				</div>
 			</div>

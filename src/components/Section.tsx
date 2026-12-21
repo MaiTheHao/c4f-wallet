@@ -37,7 +37,7 @@ export function Section({ icon, title, subtitle, children, headerRight, classNam
 				{headerRight && <div className='shrink-0'>{headerRight}</div>}
 			</div>
 
-			<div className='p-4 md:p-6'>{children}</div>
+			<div className='p-4 md:p-6 flex-1 flex flex-col min-h-0'>{children}</div>
 		</section>
 	);
 }
